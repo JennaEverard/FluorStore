@@ -8,11 +8,17 @@
 library(shiny)
 library(bslib)
 
+library(countrycode)
+countries <- sort(unique(na.omit(codelist$country.name.en)))
+
+library(leaflet)
+
 fluidPage(
   
   theme = bs_theme(
     version = 5, 
-    bootswatch = "solar"),
+    bootswatch = "brite",
+    primary = "#E1BBE7"),
   
   # ===================================================
   # Custom HTML Styling
@@ -61,7 +67,7 @@ fluidPage(
       }
       
       .access_denied {
-        bakground-color: #592e35;
+        background-color: #592e35;
         color: #ffd0d0;
         border: 1px solid #d96a73;
       }
@@ -87,7 +93,7 @@ fluidPage(
         ),
         div(
           class = 'title',
-          "FluorStore: Fluorite Database"
+          "FluorStore:", br(), "Fluorite Database"
         ),
         hr(),
         
@@ -123,7 +129,77 @@ fluidPage(
           tabPanel(
             title = "Sample Site",
             value = "sample_site",
-            h3("Sample Site"),
+            
+            layout_columns(
+              col_widths = 6,
+              card(
+                card_header("Identification"),
+                textInput("site_name", 
+                          label = "Name: ", 
+                          value = "i.e. Gonzales Project"),
+                textInput("site_id", 
+                          label = "ID: ",
+                          value = "i.e. GP"),
+                textInput("mining_district",
+                          label = "Mining District Name: ",
+                          value = "i.e. Joyita Hills")
+              ),
+              card(
+                card_header("Admninistrative Location"),
+                textInput("city",
+                          label = "City: ",
+                          value = ""),
+                textInput("county",
+                          label = "County: ",
+                          value = ""),
+                selectizeInput("state",
+                               label = "State",
+                               choices = c("Select a state..." = "", state.name),
+                               selected = "",
+                               options = list(placeholder = "Type to search states...")),
+                selectizeInput("country",
+                               label = "Country",
+                               choices = c("Select a country..." = "", countries),
+                               selected = "",
+                               options = list(placeholder = "Type to search countries..."))
+              ),
+              card(
+                card_header('Precise Location'),
+                p("Enter coordinates manually or click a location on the map"),
+                layout_columns(
+                  col_widths = c(6,6),
+                  numericInput("latitude",
+                               label = "Latitude",
+                               value = NA,
+                               min = -90,
+                               max = 90,
+                               step = 0.000001),
+                  numericInput("longitude",
+                               label = "Longitude",
+                               value = NA,
+                               min = -180,
+                               max = 180,
+                               step = 0.000001)
+                ),
+                leafletOutput("map", height = "350px")
+              ),
+              card(
+                card_header("Geology"),
+                textAreaInput("geology",
+                          label = "Geologic Setting: ",
+                          value = "",
+                          rows = 5,
+                          resize = "vertical"),
+                textAreaInput("tectonic",
+                          label = "Tectonic Setting: ",
+                          value = "",
+                          rows = 5,
+                          resize = "vertical")
+              ),
+              card(
+                card_header("Mining History")
+              )
+            )
           ),
           
           tabPanel(
