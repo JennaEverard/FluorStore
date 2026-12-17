@@ -1,5 +1,7 @@
 # FluorStore: Fluorite Database
 
+**Webapp is not yet live - expected launch: Jan 2027**
+
 > FluorStore is a front-end webapp for managing the Stony Brook/LDEO FRES Fluorite Project Database. To access and visualize the data, please visit the partner application FluorXplore.
 
 ## ⛰︎ About the Database
