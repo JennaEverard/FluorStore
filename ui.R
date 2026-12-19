@@ -145,7 +145,7 @@ fluidPage(
                           value = "i.e. Joyita Hills")
               ),
               card(
-                card_header("Admninistrative Location"),
+                card_header("Administrative Location"),
                 textInput("city",
                           label = "City: ",
                           value = ""),
