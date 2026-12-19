@@ -7,11 +7,30 @@
 
 library(shiny)
 library(bslib)
-
 library(countrycode)
 countries <- sort(unique(na.omit(codelist$country.name.en)))
-
 library(leaflet)
+
+# Categories for selection inputs:
+minerals_and_metals <- sort(c(
+  "Fluorspar", "Gold", "Silver", "Copper", "Lead", "Zinc", "Uranium", "Barite",
+  "Iron", "Manganese", "Mica", "REE", "Tantalum", "Thorium", "Niobium"
+))
+sample_materials <- sort(c(
+  "Fluorite", "Calcite", "Barite", "Quartz", "Linarite", "Galena", "Illite",
+  "Jarosite", "Celadonite", "Malachite", "Opal", "Granite", "Gneiss", "Limestone",
+  "Basalt", "Rhyolite", "Quartzite", "Other - Host Rock", "Other - DATEABLE mineralization",
+  "Other - mineralization"
+))
+colors <- sort(c(
+  "red", "orange", "yellow", "green", "blue", "purple", "colorless", "light blue",
+  "dark blue", "light purple", "dark purple", "light green", "dark green", "black",
+  "white", "brown", "light brown", "dark brown", "tan", "pink"
+))
+
+# UI defined in other files
+source("ui_components/samplesite_ui.R", local = TRUE)
+source("ui_components/sample_ui.R", local = TRUE)
 
 fluidPage(
   
@@ -23,7 +42,6 @@ fluidPage(
   # ===================================================
   # Custom HTML Styling
   # ===================================================
-  
   tags$head(
     tags$style(HTML("
     
@@ -83,6 +101,10 @@ fluidPage(
   ),
   
   fluidRow(
+    
+    # ===================================================
+    # Login Side Bar
+    # ===================================================
     column(
       width = 3,
       div(
@@ -118,6 +140,9 @@ fluidPage(
       )
     ),
     
+    # ===================================================
+    # Data Entry Tabs
+    # ===================================================
     column(
       width = 9,
       
@@ -126,87 +151,10 @@ fluidPage(
         tabsetPanel(
           id = "content_tab",
           
-          tabPanel(
-            title = "Sample Site",
-            value = "sample_site",
-            
-            layout_columns(
-              col_widths = 6,
-              card(
-                card_header("Identification"),
-                textInput("site_name", 
-                          label = "Name: ", 
-                          value = "i.e. Gonzales Project"),
-                textInput("site_id", 
-                          label = "ID: ",
-                          value = "i.e. GP"),
-                textInput("mining_district",
-                          label = "Mining District Name: ",
-                          value = "i.e. Joyita Hills")
-              ),
-              card(
-                card_header("Administrative Location"),
-                textInput("city",
-                          label = "City: ",
-                          value = ""),
-                textInput("county",
-                          label = "County: ",
-                          value = ""),
-                selectizeInput("state",
-                               label = "State",
-                               choices = c("Select a state..." = "", state.name),
-                               selected = "",
-                               options = list(placeholder = "Type to search states...")),
-                selectizeInput("country",
-                               label = "Country",
-                               choices = c("Select a country..." = "", countries),
-                               selected = "",
-                               options = list(placeholder = "Type to search countries..."))
-              ),
-              card(
-                card_header('Precise Location'),
-                p("Enter coordinates manually or click a location on the map"),
-                layout_columns(
-                  col_widths = c(6,6),
-                  numericInput("latitude",
-                               label = "Latitude",
-                               value = NA,
-                               min = -90,
-                               max = 90,
-                               step = 0.000001),
-                  numericInput("longitude",
-                               label = "Longitude",
-                               value = NA,
-                               min = -180,
-                               max = 180,
-                               step = 0.000001)
-                ),
-                leafletOutput("map", height = "350px")
-              ),
-              card(
-                card_header("Geology"),
-                textAreaInput("geology",
-                          label = "Geologic Setting: ",
-                          value = "",
-                          rows = 5,
-                          resize = "vertical"),
-                textAreaInput("tectonic",
-                          label = "Tectonic Setting: ",
-                          value = "",
-                          rows = 5,
-                          resize = "vertical")
-              ),
-              card(
-                card_header("Mining History")
-              )
-            )
-          ),
+          # Externally defined UI
+          samplesite_ui(),
+          sample_ui()
           
-          tabPanel(
-            title = "Sample",
-            value = "sample",
-            h3("Sample")
-          )
         )
       )
     )
