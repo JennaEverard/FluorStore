@@ -9,20 +9,33 @@ library(shiny)
 library(DBI)
 library(RMariaDB)
 
+# Set up database fields:
 db_host <- Sys.getenv("MYSQL_HOST", "localhost")
 db_name <- Sys.getenv("MYSQL_DATABASE", "fluorstore")
 db_port <- as.integer(Sys.getenv("MYSQL_PORT", "3306"))
-
 db_ssl_mode <- Sys.getenv(
   "MYSQL_SSL_MODE",
   "required"
 )
 
+# Externally defined server code
+source("server_components/samplesite_server.R", local = TRUE)
+source("server_components/sample_server.R", local = TRUE)
+
 server <- function(input, output, session) {
   
   authenticated <- reactiveVal(FALSE)
   login_result <- reactiveVal(NULL)
+  db_connection <- reactiveVal(NULL)
+  samplesites_updated <- reactiveVal(0)
   
+  # Import external server code
+  samplesite_server(input, output, session, db_connection, authenticated, samplesites_updated)
+  sample_server(input, output, session, db_connection, authenticated, samplesites_updated)
+  
+  # ===================================================
+  # User authentication
+  # ===================================================
   observeEvent(input$login, {
     username <- input$username
     password <- input$password
@@ -30,11 +43,19 @@ server <- function(input, output, session) {
     authenticated(FALSE)
     login_result(NULL)
     
+    # Close out old database connection
+    old_con <- db_connection()
+    if (!is.null(old_con) && DBI::dbIsValid(old_con)) {
+      DBI::dbDisconnect(old_con)
+    }
+    db_connection(NULL)
+    
     if (is.null(username) || is.null(password) || !nzchar(username) || !nzchar(password)) {
       login_result("denied")
       return()
     }
     
+    # Try-catch loop for establishing a DB connection
     access <- tryCatch({
       con <- DBI::dbConnect(
         RMariaDB::MariaDB(),
@@ -48,16 +69,18 @@ server <- function(input, output, session) {
         ssl.mode = db_ssl_mode
       )
       
-      on.exit(
-        DBI::dbDisconnect(con),
-        add=TRUE
-      )
+      # Try-catch loop with an empty SELECT call to test username and password
+      tryCatch({
+        DBI::dbGetQuery(
+          con,
+          "SELECT * FROM sample_site LIMIT 0"
+        )
+      }, error = function(e) {
+        DBI::dbDisconnect(con)
+        stop(e)
+      })
       
-      DBI::dbGetQuery(
-        con,
-        "SELECT * FROM sample_site LIMIT 0"
-      )
-      
+      db_connection(con)
       TRUE
       
     }, error = function(e) {
@@ -72,8 +95,12 @@ server <- function(input, output, session) {
       authenticated(FALSE)
       login_result("denied")
     }
+    
   })
   
+  # ===================================================
+  # Update user authentication status
+  # ===================================================
   output$login_status <- renderUI({
     status <- login_result()
     
@@ -81,6 +108,7 @@ server <- function(input, output, session) {
       return(NULL)
     }
     
+    # Green message box displayed if user info is correct
     if(status == "granted") {
       div(
         class = "login_status access_granted",
@@ -92,6 +120,7 @@ server <- function(input, output, session) {
       )
     }
     
+    # Red message box displayed if user info is incorrect
     else {
       div(
         class = "login_status access_denied",
@@ -104,44 +133,15 @@ server <- function(input, output, session) {
     }
   })
   
-  output$map <- renderLeaflet({
-    
-    map <- leaflet()
-    map <- addProviderTiles(map, providers$Esri.WorldTopoMap)
-    map <- setView(map, lng = -98, lat = 39, zoom = 4)
-    return(map)
-  })
-  
-  observeEvent(input$map_click, {
-    click <- input$map_click
-    
-    updateNumericInput(
-      session,
-      inputId = "latitude",
-      value = round(click$lat, 6)
-    )
-    
-    updateNumericInput(
-      session,
-      inputId = "longitude",
-      value = round(click$lng, 6)
-    )
-  })
-  
-  observeEvent(list(input$latitude, input$longitude), {
-    lat <- input$latitude
-    lon <- input$longitude
-    
-    map <- leafletProxy("map")
-    clearMarkers(map)
-    
-    if (
-      length(lat) == 1 && length(lon) == 1 &&
-      is.numeric(lat) && is.numeric(lon) &&
-      is.finite(lat) && is.finite(lon) && 
-      lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180
-    ) {
-      addMarkers(map, lng = lon, lat = lat)
+  # ===================================================
+  # Close database connection when app is closed
+  # ===================================================
+  session$onSessionEnded(function() {
+    con <- isolate(db_connection())
+    if(!is.null(con) && DBI::dbIsValid(con)) {
+      DBI::dbDisconnect(con)
     }
   })
+  
+  
 }
