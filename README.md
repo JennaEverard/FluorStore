@@ -12,7 +12,9 @@ Data related to the FRES project are stored in a MySQL relational database. Ther
 
 A schematic showing how the database is structured is shown below. Dashed relations and faded tables are in progress of being implemented.
 
-![Database Schematic](/README%20images/db_info.png)
+<p align="middle">
+  <img src="/README%20images/db_info.png" width="100%">
+</p>
 
 ## ⛰︎ How to Use FluorStore
 
@@ -20,23 +22,32 @@ A schematic showing how the database is structured is shown below. Dashed relati
 
 In order to submit any data, you need to be logged in with approved credentials. Once you click submit, the application will inform you whether you have successfully logged in or not, as shown below:
 
-![Database Schematic](/README%20images/login.png)
+<p align="middle">
+  <img src="/README%20images/login.png" width="55%">
+</p>
 
 > Adding Sample Site Data
 
 1. **Identification:** Add the name, ID, and mining district, for your sample site. The ID should be a 2-5 character identifier that can be used as a prefix when naming samples from that site. For example, if my sample site is named "Gonzales Project Mine", my ID might be "GP".
 2. **Administrative Location:** The city/county/state/country information. If this is a non-US sample site, the program does allow you to leave city and county blank. Note that these are the **only** inputs that can be left blank
 
-![Database Schematic](/README%20images/samplesite_1.png)
+<p align="middle">
+  <img src="/README%20images/samplesite_1.png" width="55%">
+</p>
 
 3. **Precise Location:** Latitude and longitude to precisely describe where sample site is. You can either enter these values manually OR zoom/navigate on the map inset and click your location. The latitude/longitude fields will update accordingly when you click. Similarly, if you manually enter values, you should see this location pop up on the map.
 4. **Geology:** Describe the geologic context (ie host rock, local formation names) and tectonic context (ie faults, past/present activity)
 
-![Database Schematic](/README%20images/samplesite_2.png)
+<p align="middle">
+  <img src="/README%20images/samplesite_2.png" width="55%">
+</p>
 
 5. **Mining History:** Since most of these are historic mine sites, we also ask that you research and add in information about mined commodities, when the mine was last operational (year only), who the mine was operated by (or unknown if not known), whether the sample site is currently public or private access, and, if the latter, who currently owns the mine/sample site (or unknown if not known).
 6. **Submit Input:** This button will only work if you are logged in with proper credentials.
-![Database Schematic](/README%20images/samplesite_3.png)
+
+<p align="middle">
+  <img src="/README%20images/samplesite_3.png" width="55%">
+</p>
 
 > Adding Sample Data
 
@@ -46,7 +57,9 @@ The sample ID should be an integer number. This makes pairing samples to data si
 
 You must also add information about the main mineral (either the main mineral present or the reason the sample was collected), the color, and a more complete description.
 
-![Database Schematic](/README%20images/sample.png)
+<p align="middle">
+  <img src="/README%20images/sample.png" width="55%">
+</p>
 
 ## ⛰︎ Copyright
 
