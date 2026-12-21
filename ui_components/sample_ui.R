@@ -27,6 +27,7 @@ sample_ui <- function() {
                     label = "Mineral/Material: ",
                     choices = c("None" = "", sample_materials),
                     selected = ""),
+        # TO DO: allow multiple colors to be selected!
         selectInput("color",
                     label = "Color: ",
                     choices = c("None" = "", colors),
