@@ -79,9 +79,12 @@ samplesite_server <- function(input, output, session, db_connection, authenticat
                        input$operational < 1500 || input$operational > 2050)
     invalid_checkbox <- (is.null(input$public) || length(input$public) != 1 || is.na(input$public))
     
+    invalid_hostcheckbox <- (is.null(input$hosttype) || length(input$hosttype) != 1 || is.na(input$hosttype))
+    invalid_host <- (is.null(input$host) || length(input$host) == 0)
+    
     # If any are not valid, display an error message and don't continue
     if( any(invalid_text_input) || invalid_coordinates || invalid_commodities || 
-        invalid_year || invalid_checkbox ) {
+        invalid_year || invalid_checkbox || invalid_hostcheckbox || invalid_host) {
       showNotification("Please complete all required fields before submitting",
                        type = "error", duration = 5)
       return(NULL)
@@ -89,6 +92,7 @@ samplesite_server <- function(input, output, session, db_connection, authenticat
     
     # convert the commodities selections to a comma separated string
     commodities_string <- paste(input$commodities, collapse = ", ")
+    host_string <- paste(input$host, collapse = ", ")
     
     # convert checkbox selection to a boolean value
     if (input$public == "1") {
@@ -100,15 +104,16 @@ samplesite_server <- function(input, output, session, db_connection, authenticat
     # set up INSERT SQL query
     query <- "
       INSERT INTO sample_site(id, name, mining_district, city, county,
-        state, country, latitude, longitude, geologic_setting, tectonic_setting,
+        state, country, latitude, longitude, host_type, host, geologic_setting, tectonic_setting,
         commodities, operated_by, last_operational, public, owner)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     "
     
     values <- list(
       input$site_id, input$site_name, input$mining_district, input$city, input$county,
-      input$state, input$country, input$latitude, input$longitude, input$geology, input$tectonic,
-      commodities_string, input$operator, input$operational, public_value, input$owner
+      input$state, input$country, input$latitude, input$longitude, input$host_type,
+      input$host_string, input$geology, input$tectonic, commodities_string, input$operator, 
+      input$operational, public_value, input$owner
     )
     
     # check that user is logged in
@@ -144,8 +149,10 @@ samplesite_server <- function(input, output, session, db_connection, authenticat
       updateNumericInput(session, "operational", value = NA_real_)
       
       updateSelectInput(session, "commodities", selected = character(0))
+      updateSelectInput(session, "host", selected = character(0))
       
       updateCheckboxInput(session, "public", value = FALSE)
+      updateCheckboxInput(session, "hosttype", value = FALSE)
       
       # update the sample site options in the sample UI
       samplesites_updated(samplesites_updated() + 1)
