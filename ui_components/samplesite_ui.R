@@ -77,7 +77,7 @@ samplesite_ui <- function() {
         card_header("Geology"),
         radioButtons("hosttype",
                      label = "Host Rock Type",
-                     choices = list("Sedimentary" = 0, "Igneous" = 1, "Metamorphic" = 2),
+                     choices = list("Sedimentary", "Igneous", "Metamorphic"),
                      selected = ""),
         selectInput("host",
                     label = "Host Rock(s): ",
