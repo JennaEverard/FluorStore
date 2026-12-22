@@ -65,6 +65,8 @@ sample_server <- function(input, output, session, db_connection, authenticated, 
       return(NULL)
     }
     
+    color_string <- paste(input$color, collapse = ", ")
+    
     # set up INSERT SQL query
     query <- "
       INSERT INTO sample(site_id, sample_id, full_name, material, color, description)
@@ -73,7 +75,7 @@ sample_server <- function(input, output, session, db_connection, authenticated, 
     
     values <- list(
       input$sample_site_id, input$sample_id, input$descriptive_name, input$material, 
-      input$color, input$description
+      input$color_string, input$description
     )
     
     # check that user is logged in
