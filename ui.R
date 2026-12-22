@@ -27,6 +27,9 @@ colors <- sort(c(
   "dark blue", "light purple", "dark purple", "light green", "dark green", "black",
   "white", "brown", "light brown", "dark brown", "tan", "pink"
 ))
+host_rocks <- sort(c(
+  "limestone", "sandstone", "basalt", "granite", "gabbro", "quartzite", "diabase"
+))
 
 # UI defined in other files
 source("ui_components/samplesite_ui.R", local = TRUE)
